@@ -798,8 +798,8 @@ const LAST=dayN(...EXAMEND),FIRST=dayN(...EXAM1);
 const dkey=n=>{const t=new Date(Date.UTC(START[0],START[1],START[2])+n*864e5);return t.toISOString().slice(0,10)};
 function order(L,s,c){const n=LV[L].B[s].length;return rng(`order|${L}|${s}|${c}`).sh([...Array(n).keys()])}
 /* every topic comes up once in each cycle, so the whole list is covered within the first n days */
-function topicIdx(L,s,day){const n=LV[L].B[s].length,c=Math.floor(day/n),p=day%n,o=order(L,s,c);
- if(c>0){const pv=order(L,s,c-1);if(o[0]==pv[n-1])[o[0],o[1]]=[o[1],o[0]]}return o[p]}
+function topicIdx(L,s,day){const n=LV[L].B[s].length,c=Math.floor(day/n),p=((day%n)+n)%n,o=order(L,s,c);
+ if(c!==0){const pv=order(L,s,c-1);if(o[0]==pv[n-1])[o[0],o[1]]=[o[1],o[0]]}return o[p]}
 function make(L,s,day,extra){const ti=topicIdx(L,s,day),[name,g]=LV[L].B[s][ti],R=rng(`${dkey(day)}|${L}|${s}|${extra||'q'}`);let o=null;
  for(let i=0;i<6&&!(o&&o.k);i++){try{o=g(R)}catch(e){o=null}}return Object.assign({},o,{topic:name,s,ti})}
 
@@ -837,6 +837,17 @@ const CSS=`
 .d5-lv button .sc{float:right;font-weight:600;color:var(--e);font-size:13px}
 .d5-lv button.on{background:var(--card);color:var(--ink);box-shadow:inset 0 -3px 0 var(--acc)}
 .d5-lv button:focus-visible,.d5-go:focus-visible,#d5v button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.d5-nav{margin:0 0 14px}
+.d5-strip{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px;margin-bottom:8px}
+.d5-strip .dy{background:none;border:1px solid var(--line);border-radius:6px;padding:4px 0 3px;color:var(--ink);font:600 14px system-ui,sans-serif;cursor:pointer;line-height:1.15;min-width:0}
+.d5-strip .dy small{display:block;font-weight:400;font-size:10.5px;color:var(--mut)}
+.d5-strip .dy i{display:block;font-style:normal;font-weight:500;font-size:10px;color:var(--mut);white-space:nowrap;overflow:hidden}
+.d5-strip .dy.done{border-color:var(--e)}.d5-strip .dy.done i{color:var(--e)}
+.d5-strip .dy.miss{border-style:dashed}.d5-strip .dy.miss i{color:var(--m)}
+.d5-strip .dy.on{background:var(--card);box-shadow:inset 0 -3px 0 var(--acc);border-color:var(--acc)}
+.d5-pick{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font:13px system-ui,sans-serif;color:var(--mut)}
+.d5-pick input{font:14px system-ui,sans-serif;padding:5px 8px;margin-left:6px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);color-scheme:dark}
+.d5-pick .d5-sm:disabled{opacity:.35;cursor:default}
 .d5-stats{font:13px system-ui,sans-serif;color:var(--mut);margin:0 2px 20px;display:flex;gap:18px;flex-wrap:wrap}.d5-stats b{color:var(--ink)}
 .d5-lead{font:14.5px/1.5 system-ui,sans-serif;color:var(--mut);margin:0 0 14px;max-width:62ch}
 .d5-q{--sc:var(--acc);background:var(--card);border:1px solid var(--line);border-left:5px solid var(--sc);border-radius:6px;padding:14px 16px 16px;margin-bottom:14px}
@@ -874,7 +885,7 @@ const CSS=`
 .d5-kp{position:fixed;left:0;right:0;bottom:0;z-index:80;display:none;justify-content:center;gap:6px;flex-wrap:wrap;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--line)}
 .d5-kp.on{display:flex}.d5-kp button{min-width:42px;font:600 16px system-ui,sans-serif;padding:8px 10px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
 .d5-foot{font:12.5px/1.5 system-ui,sans-serif;color:var(--mut);margin-top:28px;max-width:66ch}
-@media (max-width:600px){#d5v{padding:14px 10px 100px}.d5-h{font-size:27px}.d5-cd{text-align:left}.d5-cd b{font-size:36px;display:inline;margin-right:6px}
+@media (max-width:600px){.d5-strip{grid-template-columns:repeat(7,minmax(0,1fr))}#d5v{padding:14px 10px 100px}.d5-h{font-size:27px}.d5-cd{text-align:left}.d5-cd b{font-size:36px;display:inline;margin-right:6px}
  .d5-lv button{padding:9px 8px;font-size:14px}.d5-lv button .sc{float:none;display:block}.d5-qt{font-size:17px}.d5-run .tk{font-size:10px}}
 @media (prefers-reduced-motion:no-preference){.d5-res{animation:d5in .35s ease-out}@keyframes d5in{from{opacity:0;transform:translateY(6px)}}}
 `;
@@ -888,17 +899,21 @@ function mount(){if(root)return;const st=document.createElement('style');st.text
   lastIn.value=lastIn.value.slice(0,s)+v+lastIn.value.slice(en);lastIn.setSelectionRange(s+v.length,s+v.length);lastIn.dispatchEvent(new Event('input',{bubbles:true}))});
  root.addEventListener('focusin',e=>{if(e.target.matches('input')){lastIn=e.target;kp.classList.add('on')}});
  root.addEventListener('focusout',()=>setTimeout(()=>{if(!root.contains(document.activeElement)||!document.activeElement.matches('input'))kp.classList.remove('on')},120));
- root.addEventListener('input',e=>{const i=e.target;if(i.dataset.q!=null){const k=dk()+'|'+lv();store.dr[k]=store.dr[k]||[];store.dr[k][+i.dataset.q]=i.value;saveS()}});
+ root.addEventListener('change',e=>{const i=e.target;if(i.dataset.date!=null&&i.value){const[y,m,d]=i.value.split('-').map(Number);go(dayN(y,m-1,d))}});
+ root.addEventListener('input',e=>{const i=e.target;if((i.dataset.q!=null||i.dataset.p!=null)&&i.dataset.t!=='text'&&/pi/i.test(i.value)){const pos=i.selectionStart??i.value.length,a=i.value.slice(0,pos).replace(/pi/gi,'π');i.value=a+i.value.slice(pos).replace(/pi/gi,'π');try{i.setSelectionRange(a.length,a.length)}catch(er){}}
+  if(i.dataset.q!=null){const k=dk()+'|'+lv();store.dr[k]=store.dr[k]||[];store.dr[k][+i.dataset.q]=i.value;saveS()}});
  root.addEventListener('keydown',e=>{if(e.key!=='Enter'||!e.target.matches('input'))return;e.preventDefault();
   if(e.target.dataset.p!=null){const b=e.target.closest('.d5-pq').querySelector('[data-chk]');b&&b.click();return}
   const all=[...root.querySelectorAll('input[data-q]')],i=all.indexOf(e.target);if(i<all.length-1)all[i+1].focus();else root.querySelector('.d5-go').focus()});
  root.addEventListener('click',onClick)}
 let LVL=null;const lv=()=>LVL||store.lv||'F';
 function now(){const t=new Date();return dayN(t.getFullYear(),t.getMonth(),t.getDate())}
-const dk=()=>dkey(now());
+let VIEW=null;const BACK=365;
+const vday=()=>{const t=now();if(VIEW==null||VIEW>t||VIEW<t-BACK)VIEW=null;return VIEW==null?t:VIEW};
+const dk=()=>dkey(vday());
 function todays(L,day){return ST.map(([s])=>make(L,s,day))}
 function practice(L,day,i){return[1,2,3].map(j=>make(L,ST[i][0],day,'p'+j))}
-function streak(){const done=n=>{const r=store.d[dkey(n)];return r&&Object.keys(r).length>0};let n=now();if(!done(n))n--;let c=0;while(n>=0&&done(n)){c++;n--}return c}
+function streak(){const done=n=>{const r=store.d[dkey(n)];return r&&Object.values(r).some(x=>x.o!==0)};let n=now();if(!done(n))n--;let c=0;while(n>now()-BACK-1&&done(n)){c++;n--}return c}
 function fmtDay(n){const t=new Date(Date.UTC(START[0],START[1],START[2])+n*864e5);return t.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'})}
 function header(day){const toE=FIRST-day,toL=LAST-day;
  const cd=day<FIRST?`<b>${toE}</b>${toE==1?'day':'days'} until your first GCSE maths exam<br>Friday 14 May 2027`:day==FIRST?`<b>Today</b>your first GCSE maths exam. Good luck.`:day<=LAST?`<b>${toL}</b>${toL==1?'day':'days'} until the last maths exam<br>Monday 14 June 2027`:'';
@@ -911,33 +926,41 @@ function levelBar(day){const k=dkey(day);return`<div class="d5-lv" role="tablist
 function card(o,i,L,day,res){const st=ST[i],dr=(store.dr[dk()+'|'+L]||[])[i]||'';
  const top=`<div class="d5-st">${st[1]}<span>${esc(o.topic)}</span></div><div class="d5-qt">${o.q}</div>`;
  if(!res){const u=o.k.u?`<span class="u">${o.k.u}</span>`:'',pre=o.k.pre?`<span class="u">${o.k.pre}</span>`:'';
-  return`<div class="d5-q ${st[2]}">${top}<div class="d5-in">${pre}<input data-q="${i}" value="${esc(dr)}" aria-label="Answer to question ${i+1}" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="text" placeholder="Your answer">${u}</div>${HINT[o.k.t]?`<div class="d5-fh">${HINT[o.k.t]}</div>`:''}</div>`}
+  return`<div class="d5-q ${st[2]}">${top}<div class="d5-in">${pre}<input data-q="${i}" data-t="${o.k.t}" value="${esc(dr)}" aria-label="Answer to question ${i+1}" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="text" placeholder="Your answer">${u}</div>${o.k.pi?'<div class="d5-fh">Type pi and it becomes π, e.g. 25π</div>':HINT[o.k.t]?`<div class="d5-fh">${HINT[o.k.t]}</div>`:''}</div>`}
  const ok=res.r[i],ms=res.m[i];
  return`<div class="d5-q ${st[2]}">${top}
  <div class="d5-yours"><span class="d5-mk ${ok?'ok':'no'}" aria-hidden="true">${ok?'✓':'✗'}</span>Your answer: <b>${res.a[i]?esc(res.a[i]):'<span style="color:var(--mut)">no answer</span>'}</b>${ms&&!ok?`<em>${esc(ms)}</em>`:''}<span class="sr-only" style="position:absolute;left:-9999px">${ok?'correct':'incorrect'}</span></div>
  <div class="d5-ans"><span class="d5-mk" aria-hidden="true"></span>Answer: <b>${show(o.k)}</b></div>
  <details ${ok?'':'open'}><summary>Worked solution</summary><ol class="ws">${o.w.map(s=>`<li>${s}</li>`).join('')}</ol></details>
- <div class="d5-more"><h4>Three more on ${esc(o.topic.toLowerCase())}</h4>${practice(L,day,i).map((p,j)=>`<div class="d5-pq" data-i="${i}" data-j="${j}"><div class="d5-qt">${p.q}</div><div class="d5-in">${p.k.pre?`<span class="u">${p.k.pre}</span>`:''}<input data-p="${i}-${j}" aria-label="Practice ${j+1}" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Your answer">${p.k.u?`<span class="u">${p.k.u}</span>`:''}<button class="d5-sm p" data-chk>Check</button><button class="d5-sm" data-sol>Show solution</button><span class="d5-fb" aria-live="polite"></span></div><div class="d5-sol"><div class="d5-ans">Answer: <b>${show(p.k)}</b></div><ol class="ws">${p.w.map(s=>`<li>${s}</li>`).join('')}</ol></div></div>`).join('')}</div></div>`}
-function render(){if(!root)mount();const day=now(),L=lv();let h=header(day);
- if(day<0){root.innerHTML=h+`<div class="d5-msg">The first Daily 5 is on Monday 30 November 2026.</div>`;return}
- if(day>LAST){root.innerHTML=h.replace(/<div class="d5-cd"[^]*?<\/div>/,'<div class="d5-cd"></div>')+`<div class="d5-msg"><b>That's a wrap.</b> The Daily 5 ran until the last GCSE maths exam on 14 June 2027.</div>`;return}
- const k=dkey(day),res=(store.d[k]||{})[L],Q=todays(L,day),sk=streak(),tot=Object.keys(store.d).length;
- h+=levelBar(day)+`<div class="d5-stats"><span>Streak <b>${sk} ${sk==1?'day':'days'}</b></span><span>Days completed <b>${tot}</b></span></div>`;
- if(!res){h+=`<p class="d5-lead">One question from each part of the course. Type your answers and submit when you're ready. You get one attempt at each level per day, so check your work first.</p>`
+ ${ok?'':`<div class="d5-more"><h4>Three more on ${esc(o.topic.toLowerCase())}</h4>${practice(L,day,i).map((p,j)=>`<div class="d5-pq" data-i="${i}" data-j="${j}"><div class="d5-qt">${p.q}</div><div class="d5-in">${p.k.pre?`<span class="u">${p.k.pre}</span>`:''}<input data-p="${i}-${j}" data-t="${p.k.t}" aria-label="Practice ${j+1}" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Your answer">${p.k.u?`<span class="u">${p.k.u}</span>`:''}<button class="d5-sm p" data-chk>Check</button><button class="d5-sm" data-sol>Show solution</button><span class="d5-fb" aria-live="polite"></span></div><div class="d5-sol"><div class="d5-ans">Answer: <b>${show(p.k)}</b></div><ol class="ws">${p.w.map(s=>`<li>${s}</li>`).join('')}</ol></div></div>`).join('')}</div>`}</div>`}
+function navBar(day){const t=now(),min=t-BACK,L=lv(),days=[];for(let n=t-13;n<=t;n++)days.push(n);
+ const cell=n=>{const r=(store.d[dkey(n)]||{})[L],dt=new Date(Date.UTC(START[0],START[1],START[2])+n*864e5),wd=dt.toLocaleDateString('en-GB',{weekday:'short',timeZone:'UTC'}).slice(0,2);
+  const sc=r?r.r.filter(Boolean).length:null;return`<button class="dy${n==day?' on':''}${r?' done':n<t?' miss':''}" data-day="${n}" aria-label="${fmtDay(n)}${r?', scored '+sc+' out of 5':n<t?', not done':''}" aria-pressed="${n==day}"><small>${wd}</small>${dt.getUTCDate()}<i>${sc!=null?sc+'/5':n<t?'to do':n==t?'today':''}</i></button>`};
+ return`<div class="d5-nav"><div class="d5-strip" role="group" aria-label="Recent days">${days.map(cell).join('')}</div>
+ <div class="d5-pick"><button class="d5-sm" data-nav="-1" ${day<=min?'disabled':''} aria-label="Previous day">‹</button><label>Go to a day <input type="date" data-date min="${dkey(min)}" max="${dkey(t)}" value="${dkey(day)}"></label><button class="d5-sm" data-nav="1" ${day>=t?'disabled':''} aria-label="Next day">›</button>${day!=t?'<button class="d5-sm p" data-nav="0">Back to today</button>':''}</div></div>`}
+function render(){if(!root)mount();const t=now(),day=vday(),L=lv(),past=day<t;let h=header(t);
+ h=h.replace(/<div class="d5-date">[^<]*<\/div>/,`<div class="d5-date">${past?'Past day: ':''}${fmtDay(day)}</div>`);
+ const k=dkey(day),res=(store.d[k]||{})[L],Q=todays(L,day),sk=streak(),tot=Object.values(store.d).reduce((a,x)=>a+Object.keys(x).length,0);
+ h+=navBar(day)+levelBar(day)+`<div class="d5-stats"><span>Streak <b>${sk} ${sk==1?'day':'days'}</b></span><span>Quizzes completed <b>${tot}</b></span></div>`;
+ if(!res){h+=`<p class="d5-lead">${past?`This is the Daily 5 from ${fmtDay(day)}. You haven't done it yet, so you can still have one attempt.`:"One question from each part of the course. Type your answers and submit when you're ready. You get one attempt at each level per day, so check your work first."}</p>`
   +Q.map((o,i)=>card(o,i,L,day)).join('')+`<div class="d5-sub"><button class="d5-go" data-go>Submit answers</button><span>Answers can't be changed after you submit.</span></div>`}
- else{const sc=res.r.filter(Boolean).length,msg=['A tough set today. Work through each solution below, then try the practice questions.','A start. Use the worked solutions to see where the marks went.','Some good work. Look at the ones you missed, then try the practice questions on those topics.','More than half right. Check the worked solutions for the others.','Very nearly perfect. One to look at below.','Full marks. Try a different level, or have a go at the practice questions.'][sc];
-  h+=`<div class="d5-res"><div class="big">${sc}<small>/5</small></div><div class="pips">${res.r.map((r,i)=>`<i style="background:var(--${ST[i][2]})" title="${ST[i][1]}: ${r?'correct':'incorrect'}">${r?'✓':'✗'}</i>`).join('')}</div><div class="msg">${msg}</div></div>`
-  +Q.map((o,i)=>card(o,i,L,day,res)).join('')+`<div class="d5-sub"><span>A new Daily 5 appears tomorrow. ${Object.keys(LV).filter(x=>!(store.d[k]||{})[x]).length?'You can still try the other levels today.':'You have done every level today.'}</span></div>`}
- h+=`<p class="d5-foot">Everyone who chooses the same level on the same day gets the same five questions. Every topic at each level comes up before 14 May, then again for revision until the exams finish. Your attempt is saved on this device only.</p>`;
+ else{const sc=res.r.filter(Boolean).length,msg=['A tough set. Work through each solution below, then try the practice questions.','A start. Use the worked solutions to see where the marks went, then try the practice questions.','Some good work. Look at the ones you missed and try the practice questions on those topics.','More than half right. Check the worked solutions and practice questions for the others.','Very nearly perfect. One to look at below.','Full marks. Try a different level, or catch up on a day you missed.'][sc];
+  const when=new Date(res.t);
+  h+=`<div class="d5-res"><div class="big">${sc}<small>/5</small></div><div class="pips">${res.r.map((r,i)=>`<i style="background:var(--${ST[i][2]})" title="${ST[i][1]}: ${r?'correct':'incorrect'}">${r?'✓':'✗'}</i>`).join('')}</div><div class="msg">${msg}${past?`<br><small style="color:var(--mut)">Answered ${when.toLocaleDateString('en-GB',{day:'numeric',month:'long'})}${res.o===0?' (catch-up)':''}</small>`:''}</div></div>`
+  +Q.map((o,i)=>card(o,i,L,day,res)).join('')+`<div class="d5-sub"><span>${past?'Use the days above to catch up on any you missed.':'A new Daily 5 appears tomorrow. '+(Object.keys(LV).filter(x=>!(store.d[k]||{})[x]).length?'You can still try the other levels today.':'You have done every level today.')}</span></div>`}
+ h+=`<p class="d5-foot">Everyone who chooses the same level on the same day gets the same five questions. Every topic at each level comes up before 14 May, then again for revision until the exams finish. You can go back up to 12 months to see your answers or catch up on days you missed; catch-up days don't count towards your streak. Your attempts are saved on this device only.</p>`;
  root.innerHTML=h}
+function go(n){const t=now();n=Math.max(t-BACK,Math.min(t,n));VIEW=n==t?null:n;kp.classList.remove('on');render();const nv=root.querySelector('.d5-nav');if(nv&&nv.scrollIntoView&&window.scrollY>nv.offsetTop)nv.scrollIntoView({block:'start'})}
 function onClick(e){const b=e.target.closest('button');if(!b)return;
  if(b.dataset.lv){LVL=b.dataset.lv;store.lv=LVL;saveS();render();return}
- if(b.dataset.go!=null){const day=now(),L=lv(),k=dkey(day);if((store.d[k]||{})[L]){render();return}
+ if(b.dataset.day!=null){go(+b.dataset.day);return}
+ if(b.dataset.nav!=null){const n=+b.dataset.nav;go(n===0?now():vday()+n);return}
+ if(b.dataset.go!=null){const day=vday(),L=lv(),k=dkey(day);if((store.d[k]||{})[L]){render();return}
   const ins=[...root.querySelectorAll('input[data-q]')],a=ins.map(x=>x.value.trim()),blank=a.filter(x=>!x).length;
   if(blank&&!confirm(`You have left ${blank} question${blank>1?'s':''} blank. Submit anyway? You only get one attempt.`))return;
   const Q=todays(L,day),c=Q.map((o,i)=>a[i]?check(o.k,a[i]):{ok:false});
-  store.d[k]=store.d[k]||{};store.d[k][L]={a,r:c.map(x=>!!x.ok),m:c.map(x=>x.msg||''),t:Date.now()};delete store.dr[k+'|'+L];saveS();kp.classList.remove('on');render();if(root.scrollIntoView)root.scrollIntoView({block:'start'});return}
- const pq=b.closest('.d5-pq');if(!pq)return;const i=+pq.dataset.i,j=+pq.dataset.j,p=practice(lv(),now(),i)[j];
+  store.d[k]=store.d[k]||{};store.d[k][L]={a,r:c.map(x=>!!x.ok),m:c.map(x=>x.msg||''),t:Date.now(),o:day===now()?1:0};delete store.dr[k+'|'+L];saveS();kp.classList.remove('on');render();if(root.scrollIntoView)root.scrollIntoView({block:'start'});return}
+ const pq=b.closest('.d5-pq');if(!pq)return;const i=+pq.dataset.i,j=+pq.dataset.j,p=practice(lv(),vday(),i)[j];
  if(b.dataset.chk!=null){const v=pq.querySelector('input').value,fb=pq.querySelector('.d5-fb');if(!v.trim()){fb.className='d5-fb no';fb.textContent='Type an answer first';return}
   const r=check(p.k,v);fb.className='d5-fb '+(r.ok?'ok':'no');fb.innerHTML=r.ok?'✓ Correct':'✗ Not quite'+(r.msg?`<small>${esc(r.msg)}</small>`:'');return}
  if(b.dataset.sol!=null){const o=pq.classList.toggle('open');b.textContent=o?'Hide solution':'Show solution'}}
@@ -946,6 +969,6 @@ function openV(){mount();window.D5ON=true;const w=document.querySelector('.wrap'
 function closeV(){window.D5ON=false;if(!root)return;root.hidden=true;kp.classList.remove('on');const w=document.querySelector('.wrap');if(w)w.style.display='';
  if(location.hash==='#daily')try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
 /* refresh at midnight if the page is left open */
-let lastDay=now();setInterval(()=>{if(now()!==lastDay){lastDay=now();if(window.D5ON)render()}},60000);
+let lastDay=now();setInterval(()=>{if(now()!==lastDay){lastDay=now();if(window.D5ON&&VIEW==null)render()}},60000);
 window.D5={open:openV,close:closeV,render,_t:{LV,ST,make,check,typed,show,topicIdx,dkey,FIRST,LAST}};
 })();
