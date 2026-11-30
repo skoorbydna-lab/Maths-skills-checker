@@ -139,7 +139,7 @@ let LOADING=false;function startLoad(){if(LOADING)return;LOADING=true;
 const img=q=>window.EXI&&EXI[q.f]?`<img class="qi" src="${EXI[q.f]}" alt="${esc(lab(q))}">`:'';
 // ---- sidebar ----
 function build(){
- tabs.innerHTML=['F','H'].map(t=>`<button class="${t==lv&&!window.D5ON?'on':''}" data-l="${t}">${TN[t]} (${D.filter(q=>q.t==t).length})</button>`).join('')+(window.D5?`<button class="${window.D5ON?'on':''}" data-d5>Daily 5</button>`:'');
+ tabs.innerHTML=['F','H'].map(t=>`<button class="${t==lv&&!window.D5ON?'on':''}" data-l="${t}">${TN[t]} (${D.filter(q=>q.t==t).length})</button>`).join('')+(window.D5?`<button class="${window.D5ON==='d'?'on':''}" data-d5>Daily 5</button><button class="${window.D5ON==='t'?'on':''}" data-tp>Topic practice</button>`:'');
  const Q=cur(),B=BK[lv];bkname.textContent='Collins '+B.name;
  topics.innerHTML=B.ch.map(([c,cn])=>{const n=Q.filter(q=>q.ch.includes(c)).length;return n?`<button class="chip ${sc(lv,c)}${fT.has(c)?' on':''}" data-t="${c}">${c}. ${esc(cn)} (${n})</button>`:''}).join('');
  const G=lv=='H'?[4,5,6,7,8,9]:[1,2,3,4,5];
@@ -156,7 +156,8 @@ function secBuild(){const Q=cur(),B=BK[lv];
  if(!fT.size||pp.value){secbox.style.display='none';return}secbox.style.display='';
  secs.innerHTML=B.ch.filter(([c])=>fT.has(c)).map(([c,cn,ss])=>ss.map(([code,sn])=>{const n=Q.filter(q=>q.sec.includes(code)).length;return n?`<button class="chip sec ${sc(lv,c)}${fS.has(code)?' on':''}" data-s="${code}">${code} ${esc(sn)} (${n})</button>`:''}).join('')).join('')||'<span class="hint">No sections with questions.</span>'}
 document.addEventListener('click',e=>{
- const d5=e.target.closest('[data-d5]');if(d5&&window.D5){D5.open();return}
+ const d5=e.target.closest('[data-d5]');if(d5&&window.D5){D5.open('d');return}
+ const tp=e.target.closest('[data-tp]');if(tp&&window.D5){D5.open('t');return}
  if(e.target.closest('#d5v'))return;
  const l=e.target.closest('[data-l]');if(l){if(window.D5)D5.close();startLoad();lv=l.dataset.l;fT.clear();fS.clear();fG.clear();pp.value='';save();build();SHOWN=60;fCount();render();return}
  const c=e.target.closest('.chip');if(!c)return;
@@ -248,5 +249,5 @@ function dl(){const h='<!DOCTYPE html><meta charset="utf-8"><title>'+esc(wsFile(
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([h],{type:'text/html'}));a.download=wsFile(wsTitle())+'.html';document.body.appendChild(a);a.click();a.remove()}
 build();render();
 // Daily 5 opens straight away from a #daily link and the big question files only load when they are needed
-if(location.hash==='#daily'&&window.D5)D5.open();else startLoad();
+if(location.hash==='#daily'&&window.D5)D5.open('d');else if(location.hash==='#topics'&&window.D5)D5.open('t');else startLoad();
 </script></body></html>

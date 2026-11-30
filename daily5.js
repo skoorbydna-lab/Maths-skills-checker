@@ -884,6 +884,27 @@ const CSS=`
 .d5-msg{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:22px;font:15px/1.6 system-ui,sans-serif}
 .d5-kp{position:fixed;left:0;right:0;bottom:0;z-index:80;display:none;justify-content:center;gap:6px;flex-wrap:wrap;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--line)}
 .d5-kp.on{display:flex}.d5-kp button{min-width:42px;font:600 16px system-ui,sans-serif;padding:8px 10px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.d5-link{background:none;border:0;padding:0;font:600 13px system-ui,sans-serif;color:var(--acc);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.d5-more h4{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.d5-crumb{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:4px 0 14px;font:14px system-ui,sans-serif;color:var(--mut)}.d5-crumb b{display:block;color:var(--ink);font:400 22px/1.2 Georgia,serif}
+.d5-chs{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px;margin-bottom:26px}
+.d5-ch{display:flex;align-items:center;gap:12px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;color:var(--ink);cursor:pointer;font:15px/1.3 Georgia,serif}
+.d5-ch:hover{border-color:var(--acc)}.d5-ch .no{font:600 13px system-ui,sans-serif;color:var(--mut);min-width:22px}.d5-ch .nm{flex:1}.d5-ch .nm small{display:block;font:12px system-ui,sans-serif;color:var(--mut);margin-top:2px}
+.pb{display:inline-block;font:700 11.5px system-ui,sans-serif;padding:2px 7px;border-radius:10px;margin-left:6px;color:var(--bg)}.pb.weak{background:var(--h)}.pb.mid{background:var(--m)}.pb.strong{background:var(--e)}
+.d5-skills{display:flex;flex-wrap:wrap;gap:6px}
+.d5-skill{--sc:var(--acc);font:14px system-ui,sans-serif;padding:7px 12px;border-radius:16px;border:1.5px solid var(--sc);background:none;color:var(--ink);cursor:pointer;text-align:left}
+.d5-skill small{color:var(--mut);margin-left:4px}.d5-skill.cn{--sc:var(--cn)}.d5-skill.ca{--sc:var(--ca)}.d5-skill.cr{--sc:var(--cr)}.d5-skill.cg{--sc:var(--cg)}.d5-skill.cs{--sc:var(--cs)}
+.d5-skill.on{background:var(--sc);color:var(--bg)}.d5-skill.on small{color:var(--bg)}
+.d5-chp{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:24px}
+.d5-prog{border-top:1px solid var(--line);padding-top:18px;margin-top:8px}.d5-prog h3{font:400 24px Georgia,serif;margin:0 0 4px}.d5-prog h3 small{font:13px system-ui,sans-serif;color:var(--mut);margin-left:6px}
+.d5-prog .pg{margin:14px 0}.d5-prog h4{font:600 14px system-ui,sans-serif;margin:0 0 6px}.d5-prog h4 span{color:var(--mut);font-weight:400}
+.d5-prog .pg.weak h4{color:var(--h)}.d5-prog .pg.mid h4{color:var(--m)}.d5-prog .pg.strong h4{color:var(--e)}
+.d5-prog .pr{display:grid;grid-template-columns:minmax(0,1fr) 120px 64px auto;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.d5-prog .pn b{font:600 14.5px system-ui,sans-serif}.d5-prog .pn small{display:block;font:12px system-ui,sans-serif;color:var(--mut)}
+.d5-prog .pbar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.d5-prog .pbar i{display:block;height:100%}.d5-prog .pbar i.weak{background:var(--h)}.d5-prog .pbar i.mid{background:var(--m)}.d5-prog .pbar i.strong{background:var(--e)}
+.d5-prog .pc{font:600 14px system-ui,sans-serif;text-align:right}.d5-prog .pc small{display:block;font-weight:400;font-size:11px;color:var(--mut)}
+.d5-sub .d5-sm{padding:11px 16px;font-size:14px}
+@media (max-width:600px){.d5-prog .pr{grid-template-columns:minmax(0,1fr) 54px auto}.d5-prog .pbar{display:none}}
 .d5-foot{font:12.5px/1.5 system-ui,sans-serif;color:var(--mut);margin-top:28px;max-width:66ch}
 @media (max-width:600px){.d5-strip{grid-template-columns:repeat(7,minmax(0,1fr))}#d5v{padding:14px 10px 100px}.d5-h{font-size:27px}.d5-cd{text-align:left}.d5-cd b{font-size:36px;display:inline;margin-right:6px}
  .d5-lv button{padding:9px 8px;font-size:14px}.d5-lv button .sc{float:none;display:block}.d5-qt{font-size:17px}.d5-run .tk{font-size:10px}}
@@ -901,7 +922,8 @@ function mount(){if(root)return;const st=document.createElement('style');st.text
  root.addEventListener('focusout',()=>setTimeout(()=>{if(!root.contains(document.activeElement)||!document.activeElement.matches('input'))kp.classList.remove('on')},120));
  root.addEventListener('change',e=>{const i=e.target;if(i.dataset.date!=null&&i.value){const[y,m,d]=i.value.split('-').map(Number);go(dayN(y,m-1,d))}});
  root.addEventListener('input',e=>{const i=e.target;if((i.dataset.q!=null||i.dataset.p!=null)&&i.dataset.t!=='text'&&/pi/i.test(i.value)){const pos=i.selectionStart??i.value.length,a=i.value.slice(0,pos).replace(/pi/gi,'π');i.value=a+i.value.slice(pos).replace(/pi/gi,'π');try{i.setSelectionRange(a.length,a.length)}catch(er){}}
-  if(i.dataset.q!=null){const k=dk()+'|'+lv();store.dr[k]=store.dr[k]||[];store.dr[k][+i.dataset.q]=i.value;saveS()}});
+  if(i.dataset.q!=null&&MODE==='t'){TP.dr=TP.dr||[];TP.dr[+i.dataset.q]=i.value;saveS()}
+  else if(i.dataset.q!=null){const k=dk()+'|'+lv();store.dr[k]=store.dr[k]||[];store.dr[k][+i.dataset.q]=i.value;saveS()}});
  root.addEventListener('keydown',e=>{if(e.key!=='Enter'||!e.target.matches('input'))return;e.preventDefault();
   if(e.target.dataset.p!=null){const b=e.target.closest('.d5-pq').querySelector('[data-chk]');b&&b.click();return}
   const all=[...root.querySelectorAll('input[data-q]')],i=all.indexOf(e.target);if(i<all.length-1)all[i+1].focus();else root.querySelector('.d5-go').focus()});
@@ -923,7 +945,7 @@ function header(day){const toE=FIRST-day,toL=LAST-day;
  <div class="d5-run" role="img" aria-label="Revision timeline from 30 November 2026 to 14 June 2027"><div class="ln"></div><div class="dn" style="width:${pc(day)}"></div><div class="ex" style="left:${pc(FIRST)};width:${(100-FIRST/LAST*100).toFixed(2)}%"></div>${ticks.join('')}<span class="tk x" style="left:${pc(FIRST)}">Exams</span><div class="nw" style="left:${pc(day)}" title="Today"></div></div>`}
 function levelBar(day){const k=dkey(day);return`<div class="d5-lv" role="tablist" aria-label="Choose a level">${Object.keys(LV).map(L=>{const r=(store.d[k]||{})[L];const s=r?r.r.filter(Boolean).length:null;
  return`<button role="tab" aria-selected="${L==lv()}" class="${L==lv()?'on':''}" data-lv="${L}">${s!=null?`<span class="sc">✓ ${s}/5</span>`:''}${LV[L].name}<small>${LV[L].g}</small></button>`}).join('')}</div>`}
-function card(o,i,L,day,res){const st=ST[i],dr=(store.dr[dk()+'|'+L]||[])[i]||'';
+function card(o,i,L,res,prac,dr,inTopic){const st=ST.find(x=>x[0]==o.s)||ST[i];dr=dr||'';
  const top=`<div class="d5-st">${st[1]}<span>${esc(o.topic)}</span></div><div class="d5-qt">${o.q}</div>`;
  if(!res){const u=o.k.u?`<span class="u">${o.k.u}</span>`:'',pre=o.k.pre?`<span class="u">${o.k.pre}</span>`:'';
   return`<div class="d5-q ${st[2]}">${top}<div class="d5-in">${pre}<input data-q="${i}" data-t="${o.k.t}" value="${esc(dr)}" aria-label="Answer to question ${i+1}" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="text" placeholder="Your answer">${u}</div>${o.k.pi?'<div class="d5-fh">Type pi and it becomes π, e.g. 25π</div>':HINT[o.k.t]?`<div class="d5-fh">${HINT[o.k.t]}</div>`:''}</div>`}
@@ -932,26 +954,29 @@ function card(o,i,L,day,res){const st=ST[i],dr=(store.dr[dk()+'|'+L]||[])[i]||''
  <div class="d5-yours"><span class="d5-mk ${ok?'ok':'no'}" aria-hidden="true">${ok?'✓':'✗'}</span>Your answer: <b>${res.a[i]?esc(res.a[i]):'<span style="color:var(--mut)">no answer</span>'}</b>${ms&&!ok?`<em>${esc(ms)}</em>`:''}<span class="sr-only" style="position:absolute;left:-9999px">${ok?'correct':'incorrect'}</span></div>
  <div class="d5-ans"><span class="d5-mk" aria-hidden="true"></span>Answer: <b>${show(o.k)}</b></div>
  <details ${ok?'':'open'}><summary>Worked solution</summary><ol class="ws">${o.w.map(s=>`<li>${s}</li>`).join('')}</ol></details>
- ${ok?'':`<div class="d5-more"><h4>Three more on ${esc(o.topic.toLowerCase())}</h4>${practice(L,day,i).map((p,j)=>`<div class="d5-pq" data-i="${i}" data-j="${j}"><div class="d5-qt">${p.q}</div><div class="d5-in">${p.k.pre?`<span class="u">${p.k.pre}</span>`:''}<input data-p="${i}-${j}" data-t="${p.k.t}" aria-label="Practice ${j+1}" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Your answer">${p.k.u?`<span class="u">${p.k.u}</span>`:''}<button class="d5-sm p" data-chk>Check</button><button class="d5-sm" data-sol>Show solution</button><span class="d5-fb" aria-live="polite"></span></div><div class="d5-sol"><div class="d5-ans">Answer: <b>${show(p.k)}</b></div><ol class="ws">${p.w.map(s=>`<li>${s}</li>`).join('')}</ol></div></div>`).join('')}</div>`}</div>`}
+ ${ok?'':`<div class="d5-more"><h4>Three more on ${esc(o.topic.toLowerCase())}${inTopic?'':`<button class="d5-sm" data-gotopic="${L}|${o.s}|${o.ti}">Practise this topic</button>`}</h4>${prac.map((p,j)=>`<div class="d5-pq" data-i="${i}" data-j="${j}"><div class="d5-qt">${p.q}</div><div class="d5-in">${p.k.pre?`<span class="u">${p.k.pre}</span>`:''}<input data-p="${i}-${j}" data-t="${p.k.t}" aria-label="Practice ${j+1}" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Your answer">${p.k.u?`<span class="u">${p.k.u}</span>`:''}<button class="d5-sm p" data-chk>Check</button><button class="d5-sm" data-sol>Show solution</button><span class="d5-fb" aria-live="polite"></span></div><div class="d5-sol"><div class="d5-ans">Answer: <b>${show(p.k)}</b></div><ol class="ws">${p.w.map(s=>`<li>${s}</li>`).join('')}</ol></div></div>`).join('')}</div>`}</div>`}
 function navBar(day){const t=now(),min=t-BACK,L=lv(),days=[];for(let n=t-13;n<=t;n++)days.push(n);
  const cell=n=>{const r=(store.d[dkey(n)]||{})[L],dt=new Date(Date.UTC(START[0],START[1],START[2])+n*864e5),wd=dt.toLocaleDateString('en-GB',{weekday:'short',timeZone:'UTC'}).slice(0,2);
   const sc=r?r.r.filter(Boolean).length:null;return`<button class="dy${n==day?' on':''}${r?' done':n<t?' miss':''}" data-day="${n}" aria-label="${fmtDay(n)}${r?', scored '+sc+' out of 5':n<t?', not done':''}" aria-pressed="${n==day}"><small>${wd}</small>${dt.getUTCDate()}<i>${sc!=null?sc+'/5':n<t?'to do':n==t?'today':''}</i></button>`};
  return`<div class="d5-nav"><div class="d5-strip" role="group" aria-label="Recent days">${days.map(cell).join('')}</div>
  <div class="d5-pick"><button class="d5-sm" data-nav="-1" ${day<=min?'disabled':''} aria-label="Previous day">‹</button><label>Go to a day <input type="date" data-date min="${dkey(min)}" max="${dkey(t)}" value="${dkey(day)}"></label><button class="d5-sm" data-nav="1" ${day>=t?'disabled':''} aria-label="Next day">›</button>${day!=t?'<button class="d5-sm p" data-nav="0">Back to today</button>':''}</div></div>`}
-function render(){if(!root)mount();const t=now(),day=vday(),L=lv(),past=day<t;let h=header(t);
+let MODE='d',CURP=[];
+function render(){if(!root)mount();if(MODE==='t')return renderTopics();return renderDaily()}
+function renderDaily(){const t=now(),day=vday(),L=lv(),past=day<t;let h=header(t);
  h=h.replace(/<div class="d5-date">[^<]*<\/div>/,`<div class="d5-date">${past?'Past day: ':''}${fmtDay(day)}</div>`);
- const k=dkey(day),res=(store.d[k]||{})[L],Q=todays(L,day),sk=streak(),tot=Object.values(store.d).reduce((a,x)=>a+Object.keys(x).length,0);
- h+=navBar(day)+levelBar(day)+`<div class="d5-stats"><span>Streak <b>${sk} ${sk==1?'day':'days'}</b></span><span>Quizzes completed <b>${tot}</b></span></div>`;
+ const k=dkey(day),res=(store.d[k]||{})[L],Q=todays(L,day);CURP=res?Q.map((o,i)=>practice(L,day,i)):[];const sk=streak(),tot=Object.values(store.d).reduce((a,x)=>a+Object.keys(x).length,0);
+ h+=navBar(day)+levelBar(day)+`<div class="d5-stats"><span>Streak <b>${sk} ${sk==1?'day':'days'}</b></span><span>Quizzes completed <b>${tot}</b></span><button class="d5-link" data-prog>Your strong and weak topics</button></div>`;
  if(!res){h+=`<p class="d5-lead">${past?`This is the Daily 5 from ${fmtDay(day)}. You haven't done it yet, so you can still have one attempt.`:"One question from each part of the course. Type your answers and submit when you're ready. You get one attempt at each level per day, so check your work first."}</p>`
-  +Q.map((o,i)=>card(o,i,L,day)).join('')+`<div class="d5-sub"><button class="d5-go" data-go>Submit answers</button><span>Answers can't be changed after you submit.</span></div>`}
+  +Q.map((o,i)=>card(o,i,L,null,null,(store.dr[k+'|'+L]||[])[i])).join('')+`<div class="d5-sub"><button class="d5-go" data-go>Submit answers</button><span>Answers can't be changed after you submit.</span></div>`}
  else{const sc=res.r.filter(Boolean).length,msg=['A tough set. Work through each solution below, then try the practice questions.','A start. Use the worked solutions to see where the marks went, then try the practice questions.','Some good work. Look at the ones you missed and try the practice questions on those topics.','More than half right. Check the worked solutions and practice questions for the others.','Very nearly perfect. One to look at below.','Full marks. Try a different level, or catch up on a day you missed.'][sc];
   const when=new Date(res.t);
   h+=`<div class="d5-res"><div class="big">${sc}<small>/5</small></div><div class="pips">${res.r.map((r,i)=>`<i style="background:var(--${ST[i][2]})" title="${ST[i][1]}: ${r?'correct':'incorrect'}">${r?'✓':'✗'}</i>`).join('')}</div><div class="msg">${msg}${past?`<br><small style="color:var(--mut)">Answered ${when.toLocaleDateString('en-GB',{day:'numeric',month:'long'})}${res.o===0?' (catch-up)':''}</small>`:''}</div></div>`
-  +Q.map((o,i)=>card(o,i,L,day,res)).join('')+`<div class="d5-sub"><span>${past?'Use the days above to catch up on any you missed.':'A new Daily 5 appears tomorrow. '+(Object.keys(LV).filter(x=>!(store.d[k]||{})[x]).length?'You can still try the other levels today.':'You have done every level today.')}</span></div>`}
+  +Q.map((o,i)=>card(o,i,L,res,CURP[i])).join('')+`<div class="d5-sub"><span>${past?'Use the days above to catch up on any you missed.':'A new Daily 5 appears tomorrow. '+(Object.keys(LV).filter(x=>!(store.d[k]||{})[x]).length?'You can still try the other levels today.':'You have done every level today.')}</span></div>`}
  h+=`<p class="d5-foot">Everyone who chooses the same level on the same day gets the same five questions. Every topic at each level comes up before 14 May, then again for revision until the exams finish. You can go back up to 12 months to see your answers or catch up on days you missed; catch-up days don't count towards your streak. Your attempts are saved on this device only.</p>`;
  root.innerHTML=h}
 function go(n){const t=now();n=Math.max(t-BACK,Math.min(t,n));VIEW=n==t?null:n;kp.classList.remove('on');render();const nv=root.querySelector('.d5-nav');if(nv&&nv.scrollIntoView&&window.scrollY>nv.offsetTop)nv.scrollIntoView({block:'start'})}
 function onClick(e){const b=e.target.closest('button');if(!b)return;
+ if(topicClick(b))return;
  if(b.dataset.lv){LVL=b.dataset.lv;store.lv=LVL;saveS();render();return}
  if(b.dataset.day!=null){go(+b.dataset.day);return}
  if(b.dataset.nav!=null){const n=+b.dataset.nav;go(n===0?now():vday()+n);return}
@@ -959,16 +984,98 @@ function onClick(e){const b=e.target.closest('button');if(!b)return;
   const ins=[...root.querySelectorAll('input[data-q]')],a=ins.map(x=>x.value.trim()),blank=a.filter(x=>!x).length;
   if(blank&&!confirm(`You have left ${blank} question${blank>1?'s':''} blank. Submit anyway? You only get one attempt.`))return;
   const Q=todays(L,day),c=Q.map((o,i)=>a[i]?check(o.k,a[i]):{ok:false});
-  store.d[k]=store.d[k]||{};store.d[k][L]={a,r:c.map(x=>!!x.ok),m:c.map(x=>x.msg||''),t:Date.now(),o:day===now()?1:0};delete store.dr[k+'|'+L];saveS();kp.classList.remove('on');render();if(root.scrollIntoView)root.scrollIntoView({block:'start'});return}
- const pq=b.closest('.d5-pq');if(!pq)return;const i=+pq.dataset.i,j=+pq.dataset.j,p=practice(lv(),vday(),i)[j];
+  store.d[k]=store.d[k]||{};store.d[k][L]={a,r:c.map(x=>!!x.ok),m:c.map(x=>x.msg||''),t:Date.now(),o:day===now()?1:0};Q.forEach((o,i)=>recAns(L,o.s,o.ti,c[i].ok,'d'));delete store.dr[k+'|'+L];saveS();kp.classList.remove('on');render();if(root.scrollIntoView)root.scrollIntoView({block:'start'});return}
+ const pq=b.closest('.d5-pq');if(!pq)return;const i=+pq.dataset.i,j=+pq.dataset.j,p=CURP[i][j];
  if(b.dataset.chk!=null){const v=pq.querySelector('input').value,fb=pq.querySelector('.d5-fb');if(!v.trim()){fb.className='d5-fb no';fb.textContent='Type an answer first';return}
   const r=check(p.k,v);fb.className='d5-fb '+(r.ok?'ok':'no');fb.innerHTML=r.ok?'✓ Correct':'✗ Not quite'+(r.msg?`<small>${esc(r.msg)}</small>`:'');return}
  if(b.dataset.sol!=null){const o=pq.classList.toggle('open');b.textContent=o?'Hide solution':'Show solution'}}
-function openV(){mount();window.D5ON=true;const w=document.querySelector('.wrap');if(w)w.style.display='none';root.hidden=false;render();
- if(location.hash!=='#daily')try{history.replaceState(null,'','#daily')}catch(e){}if(typeof window.build=='function')try{window.build()}catch(e){}}
+
+/* =====================  TOPIC PRACTICE  ===================== */
+/* Collins GCSE textbook chapters: Foundation level uses the Foundation book, Intermediate and Higher use the Higher book */
+const BKN={F:['Basic number','Measures and scale drawings','Charts, tables and averages','Angles','Number properties','Approximations','Decimals and fractions','Linear graphs','Expressions and formulae','Ratio, speed and proportion','Perimeter and area','Transformations','Probability and events','Volumes and surface areas of prisms','Linear equations','Percentages and compound measures','Percentages and variation','Representation and interpretation','Constructions and loci','Curved shapes and pyramids','Number and sequences','Right-angled triangles','Congruency and similarity','Combined events','Powers and standard form','Simultaneous equations and linear inequalities','Non-linear graphs'],
+ H:['Basic number','Fractions, ratio and proportion','Statistical diagrams and averages','Number and sequences','Ratio and proportion','Angles','Transformations, constructions and loci','Algebraic manipulation','Length, area and volume','Linear graphs','Right-angled triangles','Similarity','Exploring and applying probability','Powers and standard form','Equations and inequalities','Counting, accuracy, powers and surds','Quadratic equations','Sampling and more complex diagrams','Combined events','Properties of circles','Variation','Triangles','Graphs','Algebraic fractions and functions','Vector geometry']};
+/* chapter number for every skill, in the same order as the question generators */
+const CH={
+ F:{n:[1,1,1,6,6,5,5,5,7,7,7,16,1,7,5,6],a:[9,9,9,9,15,21,21,9,9,9,26,15],r:[10,10,16,16,2,10,10,10,10,2,2,16,16,2],g:[11,11,4,4,4,14,14,11,4,12,8,4,4,14,12],s:[3,3,3,13,13,13,13,18,13,3,3,13,24]},
+ I:{n:[1,1,14,14,14,14,2,1,16,16,16,16,16],a:[8,8,15,15,15,15,10,10,8,14,17,4,10,8,8,8],r:[2,5,5,5,5,5,21,21,5,5,9,2,5],g:[11,11,11,11,9,9,9,9,6,6,12,6,11,9,25],s:[3,3,19,19,13,13,3,3,13,18,3,13,3]},
+ H:{n:[16,16,16,16,16,14,16,14,16,16],a:[8,17,17,17,24,24,4,24,24,17,10,24,17,23,8,24],r:[21,21,5,5,5,9,5,5,21,5,5,5],g:[22,22,22,22,22,11,22,20,12,9,9,25,9,9,22],s:[19,13,18,18,13,19,19,18,19,19,13,3]}};
+const bookOf=L=>L=='F'?'F':'H';
+const BOOKNAME={F:'Collins GCSE Foundation book',H:'Collins GCSE Higher book'};
+function skillsFor(L,ch){const o=[];ST.forEach(([s])=>CH[L][s].forEach((c,i)=>{if(c==ch)o.push([s,i])}));return o}
+function chapters(L){return BKN[bookOf(L)].map((n,i)=>[i+1,n]).filter(([c])=>skillsFor(L,c).length)}
+const skName=(L,s,i)=>LV[L].B[s][i][0];
+function genQ(L,s,i,seed){const g=LV[L].B[s][i][1],R=rng(seed);let o=null;for(let k=0;k<6&&!(o&&o.k);k++){try{o=g(R)}catch(e){o=null}}return Object.assign({},o,{topic:LV[L].B[s][i][0],s,ti:i})}
+
+/* ---------- record of strong and weak topics (both tabs) ---------- */
+store.h=store.h||[];
+function recAns(L,s,i,ok,src){store.h.push([L,s,i,ok?1:0,Date.now(),src]);if(store.h.length>6000)store.h.splice(0,store.h.length-6000)}
+function migrate(){if(store.hv)return;Object.keys(store.d).forEach(k=>{const[y,m,d]=k.split('-').map(Number),day=dayN(y,m-1,d);
+ Object.entries(store.d[k]).forEach(([L,r])=>ST.forEach(([s],j)=>{const o=make(L,s,day);store.h.push([L,s,o.ti,r.r[j]?1:0,r.t||0,'d'])}))});store.hv=1;saveS()}
+const RECENT=10;
+function stats(L){migrate();const m={};store.h.forEach(([l,s,i,ok,t])=>{if(l!==L||!LV[l].B[s]||!LV[l].B[s][i])return;const k=s+'|'+i;(m[k]=m[k]||{s,i,all:[]}).all.push(ok)});
+ Object.values(m).forEach(x=>{const r=x.all.slice(-RECENT);x.n=r.length;x.c=r.reduce((a,b)=>a+b,0);x.p=x.c/x.n;x.tot=x.all.length;x.name=skName(L,x.s,x.i);x.ch=CH[L][x.s][x.i];
+  x.band=x.n>=3&&x.p>=.8?'strong':x.p<.5?'weak':'mid'});return m}
+const bandName={weak:'Needs work',mid:'Getting there',strong:'Strong'};
+function pctBadge(x){if(!x)return'';return`<span class="pb ${x.band}" title="${x.c} of your last ${x.n} right">${Math.round(x.p*100)}%</span>`}
+function progressPanel(L,compact){const m=stats(L),all=Object.values(m);
+ if(!all.length)return`<div class="d5-prog"><h3>Strong and weak topics</h3><p class="d5-lead" style="margin:0">Nothing here yet for ${LV[L].name}. Answer some Daily 5 or topic practice questions at this level and your strongest and weakest topics will show up here.</p></div>`;
+ const grp=b=>all.filter(x=>x.band==b).sort((a,c)=>b=='strong'?c.p-a.p||c.n-a.n:a.p-c.p||c.n-a.n);
+ const row=x=>`<div class="pr"><div class="pn"><b>${esc(x.name)}</b><small>Chapter ${x.ch}: ${esc(BKN[bookOf(L)][x.ch-1])}</small></div><div class="pbar" aria-hidden="true"><i class="${x.band}" style="width:${Math.max(4,Math.round(x.p*100))}%"></i></div><div class="pc">${x.c}/${x.n}<small>${x.tot>x.n?'last '+x.n:x.n==1?'question':'questions'}</small></div><button class="d5-sm" data-gotopic="${L}|${x.s}|${x.i}">Practise</button></div>`;
+ const sec=b=>{const g=grp(b);if(!g.length)return'';const lim=compact?4:99;return`<div class="pg ${b}"><h4>${bandName[b]} <span>${g.length}</span></h4>${g.slice(0,lim).map(row).join('')}${g.length>lim?`<div class="d5-fh">and ${g.length-lim} more</div>`:''}</div>`};
+ return`<div class="d5-prog"><h3>Strong and weak topics <small>${LV[L].name}</small></h3><p class="d5-fh" style="margin:0 0 10px">Based on your last ${RECENT} answers on each topic, from the Daily 5 and topic practice. Strong means at least 80% right over 3 or more questions; needs work means under half right.</p>${sec('weak')}${sec('mid')}${sec('strong')}</div>`}
+
+/* ---------- topic practice state ---------- */
+store.tp=store.tp||{};const TP=store.tp;
+const tlv=()=>TP.L||store.lv||'F';
+function newSet(L,ch,sk){const seed=Date.now().toString(36)+Math.floor(Math.random()*1e9).toString(36),R=rng(seed);let pool;
+ if(sk){const[s,i]=sk.split('|');pool=[[s,+i]]}else pool=R.sh(skillsFor(L,ch));
+ const items=[0,1,2,3,4].map(j=>{const[s,i]=pool[j%pool.length];return[s,i,seed+'|'+j]});
+ Object.assign(TP,{L,ch,sk:sk||null,items,dr:[],res:null});saveS()}
+const tpQs=()=>TP.items.map(([s,i,sd])=>genQ(TP.L,s,i,sd));
+const tpPrac=()=>TP.items.map(([s,i,sd])=>[1,2,3].map(k=>genQ(TP.L,s,i,sd+'|p'+k)));
+function topicHeader(){const t=now(),toE=FIRST-t;
+ return`<div class="d5-top"><div><div class="d5-date">Practise one textbook chapter at a time</div><h2 class="d5-h">Topic practice</h2></div><div class="d5-cd">${t<FIRST?`<b>${toE}</b>${toE==1?'day':'days'} until your first GCSE maths exam`:t<=LAST?`<b>${LAST-t}</b>days until the last maths exam`:''}</div></div>`}
+function renderTopics(){const L=tlv();let h=topicHeader();CURP=[];
+ if(TP.items&&TP.L){const Q=tpQs(),chn=BKN[bookOf(TP.L)][TP.ch-1],sub=TP.sk?skName(TP.L,...TP.sk.split('|').map((x,j)=>j?+x:x)):'Mixed skills';
+  h+=`<div class="d5-crumb"><button class="d5-sm" data-tback>‹ Topics</button><span>${LV[TP.L].name}: Chapter ${TP.ch}, ${esc(chn)}<b>${esc(sub)}</b></span></div>`;
+  if(!TP.res){h+=`<p class="d5-lead">Five questions. Type your answers, then mark them. You can do as many sets as you like.</p>`+Q.map((o,i)=>card(o,i,TP.L,null,null,(TP.dr||[])[i]||'')).join('')
+   +`<div class="d5-sub"><button class="d5-go" data-tgo>Mark my answers</button></div>`}
+  else{const res=TP.res,sc=res.r.filter(Boolean).length;CURP=tpPrac();
+   h+=`<div class="d5-res"><div class="big">${sc}<small>/5</small></div><div class="pips">${res.r.map((r,i)=>`<i style="background:var(--${ST.find(x=>x[0]==Q[i].s)[2]})">${r?'✓':'✗'}</i>`).join('')}</div><div class="msg">${sc==5?'Full marks on this topic.':sc>=3?'Good. Have a look at the ones you missed and try the practice questions.':'Work through the solutions, then try the practice questions under each one you missed.'}</div></div>`
+    +Q.map((o,i)=>card(o,i,TP.L,res,CURP[i],'',true)).join('')
+    +`<div class="d5-sub"><button class="d5-go" data-tagain>Another 5 on this topic</button><button class="d5-sm" data-tback>Choose another topic</button></div>`}
+  root.innerHTML=h;return}
+ h+=`<div class="d5-lv" role="tablist" aria-label="Choose a level">${Object.keys(LV).map(l=>`<button role="tab" aria-selected="${l==L}" class="${l==L?'on':''}" data-tlv="${l}">${LV[l].name}<small>${LV[l].g}</small></button>`).join('')}</div>`;
+ const m=stats(L),chs=chapters(L),sel=TP.L==L?TP.selCh:null;
+ const chStat=c=>{const xs=skillsFor(L,c).map(([s,i])=>m[s+'|'+i]).filter(Boolean);if(!xs.length)return null;const n=xs.reduce((a,x)=>a+x.n,0),cc=xs.reduce((a,x)=>a+x.c,0),p=cc/n;return{n,c:cc,p,band:n>=3&&p>=.8?'strong':p<.5?'weak':'mid'}};
+ if(sel){const sk=skillsFor(L,sel),cur=TP.selSk||'';
+  h+=`<div class="d5-chp"><div class="d5-crumb"><button class="d5-sm" data-tch="0">‹ All chapters</button><span>Chapter ${sel}<b>${esc(BKN[bookOf(L)][sel-1])}</b></span></div>
+  <p class="d5-fh" style="margin:6px 0 8px">Choose one skill, or a mix of everything in this chapter.</p><div class="d5-skills">
+  <button class="d5-skill${!cur?' on':''}" data-tsk="">Mixed skills <small>${sk.length} skill${sk.length>1?'s':''}</small></button>${sk.map(([s,i])=>{const k=s+'|'+i;return`<button class="d5-skill ${ST.find(x=>x[0]==s)[2]}${cur==k?' on':''}" data-tsk="${k}">${esc(skName(L,s,i))}${pctBadge(m[k])}</button>`}).join('')}</div>
+  <div class="d5-sub"><button class="d5-go" data-tstart>Start 5 questions</button></div></div>`}
+ else{h+=`<p class="d5-lead">Pick a chapter from the ${BOOKNAME[bookOf(L)]}. Only chapters with ${LV[L].name.toLowerCase()} skills questions are shown.</p><div class="d5-chs">${chs.map(([c,n])=>{const x=chStat(c);return`<button class="d5-ch" data-tch="${c}"><span class="no">${c}</span><span class="nm">${esc(n)}<small>${skillsFor(L,c).length} skill${skillsFor(L,c).length>1?'s':''}</small></span>${x?`<span class="pb ${x.band}">${Math.round(x.p*100)}%</span>`:''}</button>`}).join('')}</div>`}
+ h+=progressPanel(L)+`<p class="d5-foot">Your answers here and in the Daily 5 build up the record of strong and weak topics. It is saved on this device only.</p>`;
+ root.innerHTML=h}
+function topicClick(b){
+ if(b.dataset.tlv){TP.L=b.dataset.tlv;TP.selCh=null;TP.selSk='';saveS();render();return true}
+ if(b.dataset.tch!=null){TP.L=tlv();TP.selCh=+b.dataset.tch||null;TP.selSk='';saveS();render();window.scrollTo&&root.scrollIntoView&&root.scrollIntoView({block:'start'});return true}
+ if(b.dataset.tsk!=null){TP.selSk=b.dataset.tsk;saveS();render();return true}
+ if(b.dataset.tstart!=null){newSet(tlv(),TP.selCh,TP.selSk||null);render();root.scrollIntoView&&root.scrollIntoView({block:'start'});return true}
+ if(b.dataset.tagain!=null){newSet(TP.L,TP.ch,TP.sk);render();root.scrollIntoView&&root.scrollIntoView({block:'start'});return true}
+ if(b.dataset.tback!=null){TP.selCh=TP.ch;TP.selSk=TP.sk||'';TP.items=null;TP.res=null;saveS();render();return true}
+ if(b.dataset.tgo!=null){const ins=[...root.querySelectorAll('input[data-q]')],a=ins.map(x=>x.value.trim()),blank=a.filter(x=>!x).length;
+  if(blank&&!confirm(`You have left ${blank} question${blank>1?'s':''} blank. Mark anyway?`))return true;
+  const Q=tpQs(),c=Q.map((o,i)=>a[i]?check(o.k,a[i]):{ok:false});TP.res={a,r:c.map(x=>!!x.ok),m:c.map(x=>x.msg||'')};Q.forEach((o,i)=>recAns(TP.L,o.s,o.ti,c[i].ok,'t'));
+  saveS();kp.classList.remove('on');render();root.scrollIntoView&&root.scrollIntoView({block:'start'});return true}
+ if(b.dataset.gotopic){const[L,s,i]=b.dataset.gotopic.split('|');TP.L=L;newSet(L,CH[L][s][+i],s+'|'+i);if(MODE!=='t')openV('t');else{render();root.scrollIntoView&&root.scrollIntoView({block:'start'})}return true}
+ if(b.dataset.prog!=null){openV('t');const p=root.querySelector('.d5-prog');p&&p.scrollIntoView&&p.scrollIntoView({block:'start'});return true}
+ return false}
+const HASH={d:'#daily',t:'#topics'};
+function openV(m){mount();MODE=m==='t'?'t':'d';window.D5ON=MODE;const w=document.querySelector('.wrap');if(w)w.style.display='none';root.hidden=false;render();
+ if(location.hash!==HASH[MODE])try{history.replaceState(null,'',HASH[MODE])}catch(e){}if(typeof window.build=='function')try{window.build()}catch(e){}if(root.scrollIntoView&&window.scrollY>root.offsetTop)root.scrollIntoView({block:'start'})}
 function closeV(){window.D5ON=false;if(!root)return;root.hidden=true;kp.classList.remove('on');const w=document.querySelector('.wrap');if(w)w.style.display='';
- if(location.hash==='#daily')try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
+ if(location.hash==='#daily'||location.hash==='#topics')try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
 /* refresh at midnight if the page is left open */
-let lastDay=now();setInterval(()=>{if(now()!==lastDay){lastDay=now();if(window.D5ON&&VIEW==null)render()}},60000);
-window.D5={open:openV,close:closeV,render,_t:{LV,ST,make,check,typed,show,topicIdx,dkey,FIRST,LAST}};
+let lastDay=now();setInterval(()=>{if(now()!==lastDay){lastDay=now();if(window.D5ON==='d'&&VIEW==null)render()}},60000);
+window.D5={open:openV,close:closeV,render,_t:{LV,ST,make,check,typed,show,topicIdx,dkey,FIRST,LAST,CH,BKN,skillsFor,chapters,genQ,stats}};
 })();
